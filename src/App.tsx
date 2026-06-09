@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import type { Expense } from './types/expense'
 import { STORAGE_KEY } from './constants'
 import { filterExpenses } from './utils/filterExpenses'
@@ -22,18 +22,17 @@ function App() {
 
   const filteredExpenses = useMemo(
     () => filterExpenses(expenses, query),
-    [expenses, query],
+    [expenses, query]
   )
 
   const total = useMemo(
     () => filteredExpenses.reduce((sum, e) => sum + e.amount, 0),
-    [filteredExpenses],
+    [filteredExpenses]
   )
 
-  // TODO: wrap handleDeleteExpense in useCallback to stabilize reference for ExpenseItem (React.memo)
-  function handleDeleteExpense(id: string) {
+  const handleDeleteExpense = useCallback((id: string) => {
     setExpenses(prev => prev.filter(e => e.id !== id))
-  }
+  }, [])
 
   function handleAddExpense(expense: Omit<Expense, 'id'>) {
     setExpenses(prev => [
